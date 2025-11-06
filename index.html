@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enciclopedia COBAEJ - Lenguajes de Programación</title>
+    <!-- Carga de Tailwind CSS para el estilo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Lucide Icons para un diseño moderno -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Configuración de color temático: Predominio VERDE */
+        :root {
+            --color-primary: #047857; /* Verde Oscuro/Teal (Nuevo color principal) */
+            --color-secondary: #fcd34d; /* Amarillo Dorado (Acento de contraste, de COBAEJ) */
+            --color-accent: #34d399; /* Verde Brillante (Para botones y detalles interactivos) */
+            --color-bg: #f8f8f8; /* Fondo claro */
+        }
+        /* Clases de color basadas en las variables */
+        .bg-primary { background-color: var(--color-primary); }
+        .text-primary { color: var(--color-primary); }
+        .border-primary { border-color: var(--color-primary); }
+        .bg-secondary { background-color: var(--color-secondary); }
+        .text-secondary { color: var(--color-secondary); }
+        .bg-accent { background-color: var(--color-accent); }
+        .text-accent { color: var(--color-accent); }
+        .focus-ring-accent:focus { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+        /* Estilo personalizado para el scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: var(--color-accent);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: var(--color-bg);
+        }
+        /* Garantizar que los iconos de Lucide se rendericen correctamente */
+        .lucide {
+            display: inline-block;
+            stroke-width: 2;
+        }
+
+        /* --- Animación de Fondo del Body (NUEVO) --- */
+        /* Definición de la animación de cambio de color */
+        @keyframes background-cycle {
+            0%   { background-color: #f0fff4; } /* Verde menta muy claro */
+            33%  { background-color: #ecfdf5; } /* Verde esmeralda muy claro */
+            66%  { background-color: #d1fae5; } /* Verde aqua claro */
+            100% { background-color: #f0fff4; }
+        }
+
+        /* Aplicación de la animación al body */
+        body.animated-bg {
+            /* Establece un color inicial */
+            background-color: #f0fff4; 
+            /* Aplica la animación */
+            animation: background-cycle 15s ease-in-out infinite alternate;
+            /* Asegura una transición suave en las propiedades */
+            transition: background-color 0.5s;
+        }
+        /* --- FIN Animación de Fondo del Body --- */
+
+        /* --- ANIMACIÓN DEL LOGO INTERACTIVO --- */
+        /* 1. Definición de la animación de cambio de color */
+        @keyframes pulse-color {
+            0%, 100% { background-color: var(--color-accent); } /* Verde Brillante */
+            50% { background-color: var(--color-secondary); } /* Amarillo Dorado */
+        }
+        /* 2. Definición de la animación de movimiento sutil */
+        @keyframes subtle-bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(1deg); }
+        }
+
+        /* Aplicación de las animaciones al contenedor del logo */
+        #logo-container {
+            animation: pulse-color 4s infinite ease-in-out, subtle-bounce 2s infinite alternate;
+            color: var(--color-primary); 
+            transition: color 0.5s;
+            box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4); /* Sombra suave para destacar */
+        }
+        /* El icono del logo en sí es blanco para resaltar sobre el fondo pulsante */
+        #logo-container > i {
+            color: white; 
+        }
+
+        /* Cambiar el color de borde de los detalles a verde */
+        .border-left-accent {
+            border-left-color: var(--color-accent) !important;
+        }
+        
+        /* Animación de entrada para la página de inicio */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .delay-100 {
+            animation-delay: 0.1s;
+        }
+        
+        .delay-200 {
+            animation-delay: 0.2s;
+        }
+        
+        .delay-300 {
+            animation-delay: 0.3s;
+        }
+        
+        .delay-400 {
+            animation-delay: 0.4s;
+        }
+    </style>
+</head>
+<!-- Aplicamos la clase `animated-bg` al body para iniciar la animación -->
+<body class="animated-bg font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Encabezado Fijo con Logo y Título (Verde Oscuro) -->
+    <header class="bg-primary shadow-lg p-4 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- Logotipo Interactivo COBAEJ -->
+                <span id="logo-container" class="text-3xl font-extrabold p-2 rounded-full flex items-center justify-center w-12 h-12">
+                    <i id="logo-icon" data-lucide="code" class="w-6 h-6"></i>
+                </span>
+                <h1 class="text-white text-xl md:text-2xl font-bold">
+                    Enciclopedia de Lenguajes <span class="text-secondary">COBAEJ</span>
+                </h1>
+            </div>
+            <!-- Botón de Menú para Móviles (Toggle Sidebar) -->
+            <button id="menu-toggle" class="md:hidden text-white p-2 rounded-lg hover:bg-accent transition duration-300">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal (Sidebar y Contenido) -->
+    <div class="flex flex-1 max-w-7xl mx-auto w-full">
+
+        <!-- Sidebar de Navegación (Lista de Lenguajes - Íconos en Verde Brillante) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 w-64 bg-white border-r border-gray-200 shadow-xl md:shadow-none p-4 z-20 transition-transform duration-300 custom-scrollbar overflow-y-auto">
+            <h2 class="text-lg font-semibold text-primary mb-4 border-b pb-2">Lenguajes</h2>
+            <nav id="language-list" class="space-y-2">
+                <!-- Los botones de lenguajes se insertarán aquí por JavaScript -->
+            </nav>
+            
+            <!-- Nueva sección de Desafío en el sidebar -->
+            <div class="mt-8 border-t pt-4">
+                <button id="challenge-button" class="w-full bg-secondary text-primary font-bold p-3 rounded-lg flex items-center justify-center space-x-2 transition duration-300 hover:bg-yellow-500 focus-ring-accent focus:ring-2 focus:ring-opacity-50">
+                    <i data-lucide="gem" class="w-5 h-5"></i>
+                    <span>¡El Desafío COBAEJ!</span>
+                </button>
+            </div>
+            <!-- Fin de la nueva sección de Desafío -->
+            
+        </aside>
+
+        <!-- Contenido Principal (Detalles del Lenguaje o Desafío) -->
+        <main class="flex-1 p-6 md:p-8 custom-scrollbar overflow-y-auto">
+            <div id="content-display" class="bg-white p-6 md:p-8 rounded-xl shadow-2xl border-t-4 border-primary min-h-[70vh]">
+                <!-- Página de Inicio con Bienvenida -->
+                <div id="welcome-page" class="text-center">
+                    <!-- Encabezado de Bienvenida -->
+                    <div class="animate-fade-in-up">
+                        <i data-lucide="book-open-text" class="w-16 h-16 text-accent mx-auto mb-4"></i>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-primary mb-4">
+                            ¡Bienvenido a la <span class="text-secondary">Enciclopedia COBAEJ</span>!
+                        </h2>
+                        <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                            Tu guía interactiva para explorar el fascinante mundo de los lenguajes de programación. 
+                            Aprende, descubre y pon a prueba tus conocimientos.
+                        </p>
+                    </div>
+                    
+                    <!-- Estadísticas -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                        <div class="bg-accent bg-opacity-20 p-6 rounded-xl animate-fade-in-up delay-100">
+                            <i data-lucide="code" class="w-10 h-10 text-primary mx-auto mb-3"></i>
+                            <h3 class="text-2xl font-bold text-primary mb-2">12 Lenguajes</h3>
+                            <p class="text-gray-600">Para explorar y aprender</p>
+                        </div>
+                        
+                        <div class="bg-accent bg-opacity-20 p-6 rounded-xl animate-fade-in-up delay-200">
+                            <i data-lucide="book" class="w-10 h-10 text-primary mx-auto mb-3"></i>
+                            <h3 class="text-2xl font-bold text-primary mb-2">Información Detallada</h3>
+                            <p class="text-gray-600">Características y aplicaciones</p>
+                        </div>
+                        
+                        <div class="bg-accent bg-opacity-20 p-6 rounded-xl animate-fade-in-up delay-300">
+                            <i data-lucide="award" class="w-10 h-10 text-primary mx-auto mb-3"></i>
+                            <h3 class="text-2xl font-bold text-primary mb-2">Desafíos Interactivos</h3>
+                            <p class="text-gray-600">Pon a prueba tus conocimientos</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Cómo usar la enciclopedia -->
+                    <div class="bg-secondary bg-opacity-20 p-6 rounded-xl mb-12 animate-fade-in-up delay-400">
+                        <h3 class="text-2xl font-bold text-primary mb-4">¿Cómo usar esta enciclopedia?</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="list" class="w-6 h-6 text-accent mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Explora Lenguajes</h4>
+                                    <p class="text-gray-600">Selecciona un lenguaje de la barra lateral para ver sus detalles completos.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="search" class="w-6 h-6 text-accent mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Aprende Conceptos</h4>
+                                    <p class="text-gray-600">Descubre características, aplicaciones y ejemplos de código.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="gem" class="w-6 h-6 text-accent mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Desafía tu Conocimiento</h4>
+                                    <p class="text-gray-600">Prueba lo que has aprendido con preguntas interactivas.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="smartphone" class="w-6 h-6 text-accent mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Totalmente Responsivo</h4>
+                                    <p class="text-gray-600">Accede desde cualquier dispositivo, en cualquier lugar.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Llamada a la acción -->
+                    <div class="animate-fade-in-up delay-500">
+                        <button id="start-exploring" class="bg-primary text-white font-bold py-4 px-8 rounded-lg text-lg transition duration-300 hover:bg-green-700 flex items-center justify-center space-x-2 shadow-lg mx-auto">
+                            <i data-lucide="compass" class="w-5 h-5"></i>
+                            <span>Comenzar a Explorar</span>
+                        </button>
+                        <p class="text-gray-500 mt-4">Selecciona Python como primer lenguaje o elige cualquier otro de la lista</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal para móviles (para cerrar el menú) -->
+            <div id="backdrop" class="fixed inset-0 bg-black opacity-50 z-10 hidden md:hidden" onclick="toggleMenu()"></div>
+        </main>
+    </div>
+
+    <!-- Pie de Página (Verde Oscuro) -->
+    <footer class="bg-primary text-white p-4 text-center mt-auto">
+        <p class="text-sm">&copy; 2025 COBAEJ. Proyecto de Enciclopedia de Lenguajes. ¡Desarrollado con pasión!</p>
+    </footer>
+
+    <script>
+        // Inicializar los iconos de Lucide
+        lucide.createIcons();
+
+        // 1. Datos de la Enciclopedia (Con URLs reales de imágenes)
+        const languagesData = [
+            { 
+                id: 'python', 
+                name: 'Python', 
+                icon: 'zap', 
+                description: 'Lenguaje de alto nivel, interpretado y multiparadigma, conocido por su sintaxis clara y legible que favorece la productividad.', 
+                type: 'Alto nivel, Interpretado', 
+                characteristics: ['Tipado dinámico y fuerte', 'Amplia biblioteca estándar (Standard Library)', 'Enorme comunidad y ecosistema de frameworks (Django, Flask, Pandas, NumPy)'], 
+                applications: ['Desarrollo Web (Backend)', 'Ciencia de Datos y Machine Learning (IA)', 'Automatización de Tareas (Scripting)', 'Análisis de Datos.'], 
+                codeExample: 'print("Hola COBAEJ! La sintaxis es muy legible.")', 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/1869px-Python-logo-notext.svg.png' 
+            },
+            { 
+                id: 'javascript', 
+                name: 'JavaScript (JS)', 
+                icon: 'bolt', 
+                description: 'El lenguaje fundamental de la web. Inicialmente se usaba solo en el navegador (Frontend), pero con Node.js se expandió al Backend y a todo tipo de aplicaciones.', 
+                type: 'Alto nivel, Interpretado (JIT)', 
+                characteristics: ['Basado en prototipos', 'Ejecución asíncrona (event loop)', 'Lenguaje de scripting', 'Cientos de frameworks y librerías (React, Angular, Vue, Express).'], 
+                applications: ['Desarrollo Web (Frontend y Backend)', 'Aplicaciones Móviles (React Native)', 'Servidores en tiempo real.', 'Videojuegos (Motores 2D)'], 
+                codeExample: 'function saludar() {\n  console.log("¡Hola, mundo de JS!");\n}\nsaludar();', 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Unofficial_JavaScript_logo_2.svg/1200px-Unofficial_JavaScript_logo_2.svg.png' 
+            },
+            { 
+                id: 'java', 
+                name: 'Java', 
+                icon: 'coffee', 
+                description: 'Lenguaje orientado a objetos, diseñado bajo el principio "Escribe una vez, ejecuta en cualquier lugar" (WORA), gracias a la Máquina Virtual de Java (JVM).', 
+                type: 'Alto nivel, Compilado a Bytecode (JVM)', 
+                characteristics: ['Orientado a objetos puro', 'Rendimiento y robustez', 'Gran escalabilidad', 'Tipado estático.'], 
+                applications: ['Aplicaciones Empresariales y de Servidor (Spring)', 'Desarrollos Android Nativos', 'Sistemas de Big Data (Hadoop)', 'Software de escritorio.'], 
+                codeExample: 'public class Saludo {\n  public static void main(String[] args) {\n    System.out.println("Hello Java desde COBAEJ");\n  }\n}', 
+                imageUrl: 'https://brandslogos.com/wp-content/uploads/images/large/java-logo-1.png' 
+            },
+            { 
+                id: 'csharp', 
+                name: 'C# (C Sharp)', 
+                icon: 'aperture', 
+                description: 'Lenguaje orientado a objetos desarrollado por Microsoft, diseñado para trabajar en el framework .NET. Combina la potencia de C++ con la facilidad de Java.', 
+                type: 'Alto nivel, Compilado (a código intermedio CLR)', 
+                characteristics: ['Fuertemente tipado y orientado a objetos', 'Integración total con el ecosistema .NET', 'Soporte para programación asíncrona.', 'Moderno y en constante evolución.'], 
+                applications: ['Desarrollo de Aplicaciones Windows', 'Desarrollo Web (ASP.NET Core)', 'Videojuegos (Unity)', 'Servicios en la nube (Azure).'], 
+                codeExample: 'using System;\n\nConsole.WriteLine("Hola C#!");', 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/C_Sharp_wordmark.svg/1200px-C_Sharp_wordmark.svg.png' 
+            },
+            { 
+                id: 'c', 
+                name: 'C', 
+                icon: 'cpu', 
+                description: 'Uno de los lenguajes más antiguos y potentes. Es el "lenguaje madre" que ha influido en casi todos los demás. Permite un control muy cercano del hardware.', 
+                type: 'Bajo/Medio nivel, Compilado', 
+                characteristics: ['Lenguaje de bajo nivel', 'Programación estructurada (no OOP)', 'Muy rápido y eficiente', 'Requiere gestión manual de memoria.'], 
+                applications: ['Sistemas Operativos (Linux, Windows)', 'Sistemas Embebidos y Microcontroladores', 'Compiladores e Intérpretes', 'Drivers de dispositivos.'], 
+                codeExample: `#include <stdio.h>\n\nint main() {\n  printf("Hello C desde el bajo nivel\\n");\n  return 0;\n}`, 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/C_Programming_Language.svg/695px-C_Programming_Language.svg.png' 
+            },
+            { 
+                id: 'cpp', 
+                name: 'C++', 
+                icon: 'layers', 
+                description: 'Una extensión de C que introduce la Orientación a Objetos (OOP), plantillas y manejo de excepciones. Es la herramienta de elección para el software de alto rendimiento.', 
+                type: 'Medio nivel, Compilado', 
+                characteristics: ['Orientado a objetos', 'Potencia y rendimiento extremo', 'Compatibilidad con C', 'Gestión de memoria compleja.'], 
+                applications: ['Videojuegos de alta gama (Unreal Engine)', 'Sistemas Operativos y Navegadores Web', 'Software Financiero de Alto Rendimiento', 'Simulaciones en tiempo real.'], 
+                codeExample: `#include <iostream>\n\nint main() {\n  std::cout << "Hola C++" << std::endl;\n  return 0;\n}`, 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/ISO_C%2B%2B_Logo.svg/1822px-ISO_C%2B%2B_Logo.svg.png' 
+            },
+            { 
+                id: 'php', 
+                name: 'PHP', 
+                icon: 'server', 
+                description: 'Lenguaje de scripting diseñado originalmente para el desarrollo web (Back-end). Es la base de sistemas de gestión de contenido como WordPress.', 
+                type: 'Alto nivel, Interpretado (Servidor)', 
+                characteristics: ['Ejecución del lado del servidor', 'Fácil de configurar y desplegar', 'Gran ecosistema de CMS (Content Management Systems)', 'Orientado a objetos desde PHP 5.'], 
+                applications: ['Sitios Web Dinámicos', 'Sistemas de Gestión de Contenidos (CMS)', 'Comercio Electrónico (e-commerce)', 'APIs RESTful.'], 
+                codeExample: `<?php\n  echo "Hola desde PHP, ¡soy Backend!";\n?>`, 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/PHP-logo.svg/1200px-PHP-logo.svg.png' 
+            },
+            { 
+                id: 'swift', 
+                name: 'Swift', 
+                icon: 'smartphone', 
+                description: 'Lenguaje moderno y rápido desarrollado por Apple. Está diseñado para la seguridad, el rendimiento y la sintaxis concisa, siendo el sucesor de Objective-C.', 
+                type: 'Alto nivel, Compilado', 
+                characteristics: ['Seguridad de tipos (Type Safety)', 'Inferencia de tipos', 'Gestión automática de memoria (ARC)', 'Programación funcional y orientada a objetos.'], 
+                applications: ['Desarrollo de Aplicaciones iOS, iPadOS, macOS', 'Apple Watch (watchOS)', 'Servicios en el Lado del Servidor (Server-Side Swift)', 'Videojuegos en el ecosistema Apple.'], 
+                codeExample: 'let saludo = "Hola Swift"\nprint(saludo)', 
+                imageUrl: 'https://developer.apple.com/assets/elements/icons/swift/swift-64x64.png' 
+            },
+            { 
+                id: 'ruby', 
+                name: 'Ruby', 
+                icon: 'gem', 
+                description: 'Un lenguaje con énfasis en la simplicidad y la productividad. Su filosofía es hacer que la programación sea divertida, con una sintaxis elegante y natural.', 
+                type: 'Alto nivel, Interpretado', 
+                characteristics: ['Orientado a objetos (todo es un objeto)', 'Tipado dinámico', 'Grandioso framework (Ruby on Rails)', 'Convención sobre Configuración.'], 
+                applications: ['Desarrollo Web (Ruby on Rails)', 'Prototipado rápido', 'Scripting y Automatización', 'Herramientas de línea de comandos.'], 
+                codeExample: 'puts "Hola Ruby, ¡qué elegante!"', 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Ruby_logo.svg/1200px-Ruby_logo.svg.png' 
+            },
+            { 
+                id: 'html', 
+                name: 'HTML5', 
+                icon: 'code', 
+                description: 'El Lenguaje de Marcado de Hipertexto. No es un lenguaje de programación, sino la estructura base de toda página web. Define el contenido y su organización.', 
+                type: 'Lenguaje de Marcado (No es de programación)', 
+                characteristics: ['Basado en etiquetas (tags)', 'Define la estructura semántica de la web', 'Elementos de formulario, multimedia y gráficos', 'Estándar abierto.'], 
+                applications: ['Estructura de todos los Sitios Web', 'Creación de Formularios', 'Inclusión de Multimedia (audio/video)', 'Estructura base para apps web.'], 
+                codeExample: `<!DOCTYPE html>\n<html>\n  <body>\n    <h1>Hola HTML</h1>\n  </body>\n</html>`, 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/HTML5_logo_and_wordmark.svg/1200px-HTML5_logo_and_wordmark.svg.png' 
+            },
+            { 
+                id: 'css', 
+                name: 'CSS3', 
+                icon: 'palette', 
+                description: 'Hojas de Estilo en Cascada. No es un lenguaje de programación, sino el lenguaje que usamos para dar estilo y presentación a los documentos HTML (colores, fuentes, diseño, animaciones).', 
+                type: 'Hoja de Estilo (No es de programación)', 
+                characteristics: ['Modelo de Caja (Box Model)', 'Selectores y Especificidad', 'Diseño Responsivo (Media Queries, Flexbox, Grid)', 'Animaciones y Transiciones.'], 
+                applications: ['Diseño y Estilizado de Sitios Web', 'Creación de Interfaces de Usuario (UI)', 'Adaptación a diferentes dispositivos (Responsividad)', 'Creación de temas visuales.'], 
+                codeExample: `body {\n  font-family: sans-serif;\n  background-color: #eee;\n}`, 
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/CSS3_logo_and_wordmark.svg/1200px-CSS3_logo_and_wordmark.svg.png' 
+            },
+        ];
+
+        // 2. Funcionalidad de la Interfaz
+        const languageList = document.getElementById('language-list');
+        const contentDisplay = document.getElementById('content-display');
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('backdrop');
+        const challengeButton = document.getElementById('challenge-button');
+        const startExploringButton = document.getElementById('start-exploring');
+
+        /**
+         * Renderiza la lista de botones de lenguajes en el sidebar.
+         */
+        function renderLanguageList() {
+            languagesData.forEach(lang => {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left p-3 rounded-lg flex items-center space-x-3 transition duration-150 ease-in-out hover:bg-gray-200 focus:outline-none focus-ring-accent focus:ring-2 focus:ring-opacity-50 text-gray-700';
+                button.id = `btn-${lang.id}`;
+                button.innerHTML = `
+                    <i data-lucide="${lang.icon}" class="w-5 h-5 text-accent"></i>
+                    <span class="font-medium">${lang.name}</span>
+                `;
+                button.addEventListener('click', () => {
+                    displayLanguageDetails(lang);
+                    if (window.innerWidth < 768) {
+                        toggleMenu(); // Cerrar el menú en móviles después de seleccionar
+                    }
+                });
+                languageList.appendChild(button);
+                lucide.createIcons();
+            });
+        }
+
+        /**
+         * Desactiva el estilo de selección de todos los botones de la lista.
+         */
+        function deactivateLanguageButtons() {
+            document.querySelectorAll('#language-list button').forEach(btn => {
+                btn.classList.remove('bg-accent', 'text-white', 'hover:bg-accent');
+                btn.classList.add('bg-white', 'text-gray-700', 'hover:bg-gray-200');
+            });
+        }
+        
+        /**
+         * Muestra los detalles del lenguaje seleccionado en el área principal.
+         * @param {Object} lang - El objeto del lenguaje de programación.
+         */
+        function displayLanguageDetails(lang) {
+            deactivateLanguageButtons();
+            
+            // Activar el botón seleccionado
+            document.getElementById(`btn-${lang.id}`).classList.remove('bg-white', 'text-gray-700', 'hover:bg-gray-200');
+            document.getElementById(`btn-${lang.id}`).classList.add('bg-accent', 'text-white', 'hover:bg-accent');
+
+            // Construir el contenido
+            const otherCharacteristics = lang.characteristics.slice(1);
+            const characteristicsHtml = otherCharacteristics.map(c =>
+                `<li class="flex items-start mb-2"><i data-lucide="check-circle" class="w-5 h-5 text-accent mr-2 flex-shrink-0 mt-1"></i><span>${c}</span></li>`
+            ).join('');
+
+            const applicationsHtml = lang.applications.map(a =>
+                `<li class="flex items-start mb-2"><i data-lucide="monitor" class="w-5 h-5 text-primary mr-2 flex-shrink-0 mt-1"></i><span>${a}</span></li>`
+            ).join('');
+
+            // Título, Descripción, IMAGEN y Preguntas Clave
+            contentDisplay.innerHTML = `
+                <h2 class="text-3xl md:text-5xl font-extrabold text-primary mb-2 flex items-center space-x-4 border-b-2 border-secondary pb-3">
+                    <i data-lucide="${lang.icon}" class="w-10 h-10 text-accent"></i>
+                    <span>${lang.name}</span>
+                </h2>
+                
+                <!-- Imagen del Lenguaje (Nueva Requisito) -->
+                <div class="mb-8 mt-4 text-center">
+                    <img src="${lang.imageUrl}" 
+                         alt="Logo de ${lang.name}" 
+                         class="w-full max-w-lg mx-auto h-auto object-contain rounded-lg shadow-xl border-2 border-accent"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x150/AAAAAA/FFFFFF?text=Imagen+No+Disponible'; this.classList.add('border-red-500')"
+                    >
+                </div>
+
+                <p class="text-xl text-gray-700 italic mb-8 border-l-4 border-left-accent pl-4">${lang.description}</p>
+
+                <!-- Clasificación y Uso (Responde a las preguntas del estudiante) -->
+                <div class="mb-10 grid md:grid-cols-2 gap-6">
+                    <!-- 1. Tipo de Lenguaje: ¿Qué tipo de lenguaje es? -->
+                    <div class="p-4 rounded-lg shadow-md bg-accent bg-opacity-10 border-l-4 border-left-accent">
+                        <h3 class="font-bold text-lg text-primary mb-2 flex items-center space-x-2">
+                            <i data-lucide="tag" class="w-5 h-5 text-primary"></i>
+                            <span>Tipo de Lenguaje</span>
+                        </h3>
+                        <p class="text-gray-700">${lang.type}</p>
+                    </div>
+                    <!-- 2. Uso Clave / Filosofía: ¿Cuál es su principal característica o uso? -->
+                    <div class="p-4 rounded-lg shadow-md bg-accent bg-opacity-10 border-l-4 border-left-accent">
+                        <h3 class="font-bold text-lg text-primary mb-2 flex items-center space-x-2">
+                            <i data-lucide="key" class="w-5 h-5 text-primary"></i>
+                            <span>Uso Clave / Filosofía</span>
+                        </h3>
+                        <p class="text-gray-700">${lang.characteristics[0]}</p>
+                    </div>
+                </div>
+
+                <!-- 3. Sección de Aplicaciones: ¿Dónde se usa comúnmente? -->
+                <div class="p-4 border rounded-lg shadow-inner bg-secondary bg-opacity-20 mb-10">
+                    <h3 class="text-2xl font-bold text-primary mb-4 flex items-center space-x-2">
+                        <i data-lucide="settings-2" class="w-6 h-6 text-primary"></i>
+                        <span>¿Dónde se Aplica Comúnmente?</span>
+                    </h3>
+                    <ul class="list-none space-y-2 text-gray-800">
+                        ${applicationsHtml}
+                    </ul>
+                </div>
+                
+                <!-- Sección de Otras Características -->
+                ${otherCharacteristics.length > 0 ? `
+                    <div class="mb-10 p-4 border rounded-lg shadow-inner bg-gray-50">
+                        <h3 class="text-2xl font-bold text-primary mb-4 flex items-center space-x-2">
+                            <i data-lucide="list-checks" class="w-6 h-6 text-primary"></i>
+                            <span>Otras Características</span>
+                        </h3>
+                        <ul class="list-none space-y-2 text-gray-800">
+                            ${characteristicsHtml}
+                        </ul>
+                    </div>
+                ` : ''}
+
+                <!-- 4. NUEVA SECCIÓN: Ejemplo de Código Simple -->
+                ${lang.codeExample ? `
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-primary mb-4 flex items-center space-x-2">
+                            <i data-lucide="file-code" class="w-6 h-6 text-primary"></i>
+                            <span>Ejemplo de Código Simple</span>
+                        </h3>
+                        <pre class="bg-gray-800 p-4 rounded-lg overflow-x-auto shadow-xl">
+                            <code class="text-sm font-mono text-green-400 whitespace-pre">${lang.codeExample}</code>
+                        </pre>
+                    </div>
+                ` : ''}
+
+                <div class="mt-8 pt-4 border-t text-sm text-gray-500">
+                    <p>¡Explora cada lenguaje y descubre su potencial!</p>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+        
+        // --- FUNCIONES DEL DESAFÍO ---
+
+        /**
+         * Genera y muestra una pregunta aleatoria basada en los datos de los lenguajes.
+         */
+        function displayChallenge() {
+            deactivateLanguageButtons(); // Desactiva la selección de lenguajes
+
+            // Selecciona un lenguaje al azar
+            const randomLang = languagesData[Math.floor(Math.random() * languagesData.length)];
+            
+            // Define las posibles preguntas para ese lenguaje
+            const questions = [
+                { 
+                    prompt: `¿Qué tipo de lenguaje es **${randomLang.name}**?`, 
+                    answer: randomLang.type 
+                },
+                { 
+                    prompt: `¿Cuál es el **principal uso** de **${randomLang.name}**? (Busca su característica principal).`, 
+                    answer: randomLang.characteristics[0]
+                },
+                { 
+                    prompt: `¿En qué área se usa comúnmente **${randomLang.name}**? (Menciona una aplicación clave).`, 
+                    answer: randomLang.applications[0]
+                }
+            ];
+
+            // Selecciona una pregunta al azar
+            const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+
+            // Construir el contenido del desafío
+            contentDisplay.innerHTML = `
+                <div class="text-center mb-8">
+                    <i data-lucide="award" class="w-12 h-12 text-secondary mx-auto mb-2"></i>
+                    <h2 class="text-4xl font-extrabold text-primary">El Desafío COBAEJ</h2>
+                    <p class="text-gray-600 mt-2">¡Pon a prueba tus conocimientos sobre lenguajes de programación!</p>
+                </div>
+
+                <!-- Tarjeta de Pregunta -->
+                <div class="bg-accent bg-opacity-20 p-6 rounded-xl shadow-inner border-l-4 border-accent">
+                    <h3 class="text-xl font-semibold text-primary mb-4 flex items-center space-x-2">
+                        <i data-lucide="help-circle" class="w-6 h-6 text-primary"></i>
+                        <span>PREGUNTA:</span>
+                    </h3>
+                    <p class="text-2xl font-bold text-gray-800">${randomQuestion.prompt}</p>
+                </div>
+                
+                <!-- Área de Respuesta -->
+                <div class="mt-8 space-y-4">
+                    <button id="show-answer-btn" class="w-full bg-primary text-white font-bold py-3 rounded-lg transition duration-300 hover:bg-green-700 flex items-center justify-center space-x-2 shadow-md">
+                        <i data-lucide="eye" class="w-5 h-5"></i>
+                        <span>Mostrar Respuesta</span>
+                    </button>
+                    
+                    <div id="answer-box" class="hidden bg-green-50 p-4 rounded-lg border-2 border-accent shadow-lg">
+                        <h4 class="font-bold text-lg text-primary mb-2 flex items-center space-x-2">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-accent"></i>
+                            <span>RESPUESTA:</span>
+                        </h4>
+                        <p class="text-gray-800 font-medium">${randomQuestion.answer}</p>
+                        <p class="text-sm text-gray-500 mt-2">Este dato corresponde al lenguaje **${randomLang.name}**.</p>
+                    </div>
+
+                    <button id="new-challenge-btn" class="w-full bg-gray-300 text-gray-800 font-bold py-3 rounded-lg transition duration-300 hover:bg-gray-400 flex items-center justify-center space-x-2 shadow-md">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                        <span>Generar Nuevo Reto</span>
+                    </button>
+                </div>
+            `;
+            
+            // Inicializar iconos y listeners del desafío
+            lucide.createIcons();
+            
+            document.getElementById('show-answer-btn').addEventListener('click', () => {
+                document.getElementById('answer-box').classList.remove('hidden');
+                document.getElementById('show-answer-btn').classList.add('hidden');
+            });
+
+            document.getElementById('new-challenge-btn').addEventListener('click', displayChallenge);
+        }
+
+        /**
+         * Maneja el toggle del menú lateral para dispositivos móviles.
+         */
+        function toggleMenu() {
+            sidebar.classList.toggle('translate-x-full');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // 3. Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            renderLanguageList();
+            menuToggle.addEventListener('click', toggleMenu);
+            challengeButton.addEventListener('click', displayChallenge);
+            
+            // Botón para comenzar a explorar (muestra Python por defecto)
+            startExploringButton.addEventListener('click', () => {
+                if (languagesData.length > 0) {
+                    displayLanguageDetails(languagesData[0]);
+                }
+            });
+
+            // No mostrar ningún lenguaje por defecto al inicio, solo la página de bienvenida
+        });
+
+    </script>
+</body>
+</html>
